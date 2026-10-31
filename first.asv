@@ -1,0 +1,11 @@
+% Gaussian Function in MATLAB
+
+dip
+
+x = input('Please enter a real number: ')
+
+y = exp(- x^2)
+
+fprintf('y = %.3f \n', y)
+
+
