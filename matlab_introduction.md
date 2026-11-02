@@ -9,6 +9,8 @@ After starting MATLAB, you will see:
 
 One more function is that *Copilot* is added in R2026 so that we can work with AI. It can be opened by `Ctrl + Shift + P`
 
+`Command Window` is similar to `cmd`. You can type `pwd` to inspect the current path, or `cd ...` to change the path.
+
 
 ## Variables and Assignment Statements
 

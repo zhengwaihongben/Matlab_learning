@@ -371,7 +371,8 @@ The following are some basic attributes:
     - up triangle `^`
     - down triangle `v`
     - pentagram `p`
-    - hexagram `h`.
+    - hexagram `h`
+    - no point `none`
   - `MarkerSize`: the size of symbol. It must be a positive number, and the default value is $6$.
   - `MarkerEdgeColor`: the colour of the edge. See at `Color`.
   - `MarkerFaceColor`: the colour of the interior of the symbol. See at `Color`
@@ -391,6 +392,8 @@ The following are some basic attributes:
     - dot-pointed line `-.`
     - no line `none`
   - LineWidth: the width of line, the default value is $0.5$ pound
+
+Note that the attributes and values are bounded by `''`, except the numerical values.
 
 **Title**
 
@@ -473,7 +476,7 @@ Note that there are two figures now.
 
 **legend**
 
-Add a legend box in the figure window to show the labels.
+Add a legend box in the figure window to show the labels, by `legend('label1', ...)`.
 
 ```MATLAB
 figure(2);
@@ -487,6 +490,451 @@ title('Values of $e^x$ and $log(x)$ for $x \in [0, 3]$', 'Interpreter', 'latex',
 
 legend('y = e^x', 'y = log(x)')
 ```
-Note that the order in legend must align with that as defined, and now the newest version of MATLAB allow us to use latex automatically in legend.
+Note that the order in legend must align with that as defined, and we can also use latex in legend.
 
 ![Legend](pictures/plot_legend.png)
+
+**clf**
+
+`clf` is to clears the figure window by removing everything from it.
+
+
+## Introduction to File Input/Output
+
+Now, we enter the part of interacting with files in MATLAB.
+
+We may usually need to input to a scirpt from a data file that has been created by another source, or to store output in an external file. There are three basic operations/*modes* on files:
+- read from
+- written to
+- appended to
+
+*Writing to a file* means writing to a file from the beginning, and *appending to a file* to also writing, but starting at the end of the file rather the beginning. 
+
+### Writing Data to a File
+
+The `save` command can be used to write data from a matrix to a data file, or to append to a data file.
+
+For instance, if you have a variable called `name_var` in your workspace, you can save it in a document `filename` by `save filename name_var -ascii`, where the quantifer `-ascii` is used when creating a text or data file. The new document is saved in the current path. Note that it `filename` exists, the command will overwrite the original document.
+```MATLAB
+>> mat1 = randi([-10,10], 3, 4)
+mat1 = 3×4
+      7      9     -5     10
+      9      3      1     -7
+     -8     -8     10     10
+>> save testing.dat mat1 -ascii
+```
+There are three main type/suffix of document that we can access: `.txt`, `.dat` and `.mat`.
+- `.txt` is pure text, which is highly readable and accessible for different platform.
+- `.dat` is an universal type of data document without a fixed format. It can be either text (by `-ascii`) or binary file.
+- `.mat` is a specialised binary file for MATLAB, which is able to store complex data.
+
+You can see the content of `filename` by `type filename`
+```MATLAB
+>> type testing.dat
+   7.0000000e+00   9.0000000e+00  -5.0000000e+00   1.0000000e+01
+   9.0000000e+00   3.0000000e+00   1.0000000e+00  -7.0000000e+00
+  -8.0000000e+00  -8.0000000e+00   1.0000000e+01   1.0000000e+01
+```
+Note that when the data is saved by text, the numbers are usually in scientific notation.
+
+### Appending Data to a Data File
+
+Once a text file exists, data can be appended to it by adding the quantifier `-append`: `save fiilename name_var - ascii - append`
+```MATLAB
+>> mat2 = randi([-10,10], 2, 3)
+mat2 = 2×3
+     10      6     -2
+      0     -8      9
+
+>> type testing.dat
+   7.0000000e+00   9.0000000e+00  -5.0000000e+00   1.0000000e+01
+   9.0000000e+00   3.0000000e+00   1.0000000e+00  -7.0000000e+00
+  -8.0000000e+00  -8.0000000e+00   1.0000000e+01   1.0000000e+01
+   1.0000000e+01   6.0000000e+00  -2.0000000e+00
+   0.0000000e+00  -8.0000000e+00   9.0000000e+00
+```
+Note that although technically any size matrix could be appended, it is recommended to append the martrices with the same number of columns in order to read the data by `load` later.
+
+### Reading From a File
+
+`load` command is used to read from a file. If the size of a document is whole, then `load filename` create a variable(matrix) with the same name as the file in the workspace. Note that if you append a new matrix to the file and then laod it, the matrix loaded is in new size:
+```MATLAB
+>> who
+
+Your variables are:
+ans       mat1      mat2
+
+>> load testing.dat
+
+Error using load
+Unable to read file "testing.dat". Input must be a MAT-file or an ASCII file containing numeric data with same number of columns in each row.
+
+>> mat3 = randi([-10,10], 3, 5)
+
+mat3 = 3×5
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+
+>> mat4 = randi([-10,10], 2, 5)
+
+mat4 = 2×5
+     -2      6      0     3      5
+      6     -7     -1     4     -5
+
+>> save testing2.dat mat3 -ascii
+
+>> save testing2.dat mat3 -ascii -append
+
+>> type testing2.dat
+
+   5.0000000e+00  -7.0000000e+00  -5.0000000e+00   7.0000000e+00   9.0000000e+00
+  -2.0000000e+00   4.0000000e+00  -1.0000000e+01   4.0000000e+00  -1.0000000e+01
+   3.0000000e+00  -1.0000000e+01  -8.0000000e+00  -4.0000000e+00  -1.0000000e+00
+   5.0000000e+00  -7.0000000e+00  -5.0000000e+00   7.0000000e+00   9.0000000e+00
+  -2.0000000e+00   4.0000000e+00  -1.0000000e+01   4.0000000e+00  -1.0000000e+01
+   3.0000000e+00  -1.0000000e+01  -8.0000000e+00  -4.0000000e+00  -1.0000000e+00
+
+>> load testing2.dat
+
+>> testing2
+
+testing2 = 6×5
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+
+>> who
+
+Your variables are:
+
+ans       mat1      mat2      mat3      mat4      testing2  
+```
+
+### Interactive write and read
+
+Since `save` and `load` can only deal with texts, two new commands with flexible functions are introduced in R2019a.
+
+**writematrix()**
+
+`writematrix()` command is used to write a matrix with separator into a text or an excel document. The basic syntax is that if you have a matrix `mat_name`, then you can create a document name `filename` by `writematrix(mat_name, filename)` where you can specify the type of file by suffix(extension name):
+```MATLAB
+>> mat3
+mat3 = 3×5
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+
+>> writematrix(mat3, 'testing3.dat')
+
+>> type testing3.dat
+
+5,-7,-5,7,9
+-2,4,-10,4,-10
+3,-10,-8,-4,-1
+```
+
+Besides `.txt`, `.dat` and `.mat`, we can now also save the matrix by `.csv`, and by excel `.xls` and `.xlsx`. `.xlsx` is the new format of excel with higher compatibility, so it is recommended to use `.xlsx`.
+
+For `.csv` and excel form, the formal syntax is `writematrix(mat_name, 'filename', 'Name', 'Value')`, where `'Name'` is the parameter and `'value'` is the respective value.
+
+Common `Nama-Value` parameters:
+- `'Delimiter'`: to specify the delimiter/separator, such as `';'`, `','`, `'tab'`.
+- `'Sheet'`: to specify the name or number of excel sheet, such as `2`, `'Data'`.
+- `'Range'`: to specify the range of excel cells to be written, such as `A3:E8`.
+
+For example
+```MATLAB
+>> mat3
+mat3 = 3×5
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+>> writematrix(mat3, 'testing4.xlsx', 'Sheet', 1, 'Range', 'B3:F5')
+```
+Then you can find a new excel document with above matrix in the path.
+
+**readmatrix()**
+
+Similar to `load`, we can load a data from existing documents by: `var = readmatrix('filename')`
+```MATLAB
+>> type testing3.dat
+-2,6,0,3,5
+6,-7,-1,4,-5
+
+>> mat4_1 = readmatrix('testing3.dat')
+mat4_1 = 2×5
+     -2      6      0     3      5
+      6     -7     -1     4     -5
+```
+It also have the name-value parameters so the formal syntax is `var = readmatrix('filename', 'Name', 'Value')`.
+- `'Range'`: for excel, to specify the range to be read, such as `'B2:F10'`
+- `'Sheet'`: for excel, to specify the sheet to be read,
+- `'DataLines'`: for `.csv` or texts, to specify the lines to be read, such as `[3, 100]` mean from line 3 to line 100.
+- `'Encoding'`: to specify the encoding for texts, such as `'UTF-8'`.
+
+For example
+```MATLAB
+>> readmatrix('testing4.xlsx', 'Range', 'C3:E4')
+ans = 2×3
+     -7      -5     7
+      4     -10     4
+```
+
+If a null data or a text is read, then `readmatrix()` will transform it to `NaN`, instead of returning error.
+
+**Appending new data**
+
+Note that `writematrix()` does not provide `append` parameter so that we cannot append new data into existing documents. But, we can do so by: load the document, splicing matrices, write the new matrix into the docuemnt.  
+
+For example
+```MATLAB
+>> mat4_1
+mat4_1 = 2×5
+     -2      6      0     3      5
+      6     -7     -1     4     -5
+>> mat5 = randi([-10, 10], 3, 5)
+mat5 = 3×5
+      4     -8     -3      5      4
+      3      0      2     -5      8
+     -7     10     -6      0     10
+>> mat5_1 = [mat4;mat5]
+mat5_1 = 5×5
+     -2      6      0      3      5
+      6     -7     -1      4     -5
+      4     -8     -3      5      4
+      3      0      2     -5      8
+     -7     10     -6      0     10
+>> readmatrix('testing4.xlsx', 'Range', 'B3:F5')
+ans = 3×5
+      5      -7      -5      7       9
+     -2       4     -10      4     -10
+      3     -10      -8     -4      -1
+>> writematrix(mat5_1, 'testing4.xlsx')
+>> readmatrix("testing4.xlsx")
+ans = 3×6
+      4     -8     -3      5      4       9
+      3      0      2     -5      8     -10
+     -7     10     -6      0     10      -1
+```
+
+
+## User-defined Functions that Return a Single Value
+
+**User-defined functions** are the functions that the programmers define and custome, and then use in either the Command Window or in a script.
+
+### Function Definitions
+
+A basic way to define a new function is by `function` command, which is a block of codes about the function in the scripts. The complete syntax is:
+```MATLAB
+function output = function_name(input)
+
+% Block comment of the function
+
+Statesments
+
+end
+```
+where `function output = function_name(input)` is called the header of the function. Of course, the input of a functions can be multiple. Note that `Statesments` must include putting a value in the output argument.
+
+For example, the following is a script of name `midpoint.m`
+```MATLAB
+% This is a trying script of user-defined function, with defining the midpoint function
+
+function mid = midpoint(x1, x2)
+% Midpoint function
+
+mid = (x1 + x2)/2
+
+end
+```
+We can display the content of by `type` command
+```MATLAB
+>> type midpoint.m
+
+% This is a trying script of user-defined function, with defining the midpoint function
+
+function mid = midpoint(x1, x2)
+% Midpoint function
+
+mid = (x1 + x2)/2;
+
+end
+```
+
+**Structure of Scripts and Functions**
+
+In order to manage the documents effectively, it is highly recommended to write the user-defined function in an independent script(`.m`). 
+
+Each script with functions has a *main function*, which must be the first function defined in the script. The main function must be name as same as the script name. Meanwhile, we can define other functions after the main functions, which are known as *subfunction*. The subfunctions can only be called by the main functions or other subfunctions in the same script.
+
+### Calling a Function
+
+If we have a function(a script with the main function) `name` and in the current path, then we can directly call it by `name(input)`.
+```MATLAB
+>> midpoint(4, 10)
+ans =
+     7
+>> var = midpoint(-3, 10)
+var =
+    3.5000
+```
+We can also call a function within another function
+```MATLAB
+>> abs(midpoint(-3, -9))
+ans =
+     6
+>> fprintf('The midpoint of -3 and -9 is: %.2f \n', midpoint(-3,-9))
+The midpoint of -3 and -9 is: -6.00 
+```
+Since the user-functions is defined in a script, we can use `help name` to show the block comment.
+
+### Calling a User-defined Function From a Script
+
+Not only the command window can call the functions, but also other scripts in the same path. 
+
+Suppose we have the function `midpoint` as above, and another script `midpoint_application.m`:
+```MATLAB
+% This is a script for application of midpoint function.
+
+x1 = input('Please enter the first number: ');
+x2 = input('Please enter the second number: ');
+
+mid = midpoint(x1, x2);
+
+fprintf('The midpoint of %.2f and %.2f is %.2f\n', x1, x2, mid)
+```
+Then, running `midpoint_application.m`:
+```MATLAB
+>> midpoint_application
+Please enter the first number: 10
+Please enter the second number: -5
+The midpoint of 10.00 and -5.00 is 2.50
+```
+Note that if the input are vectors or matrix, the outpt(if the function statesment is legal) can also be a vector or a matrix.
+
+In general, a script that calls function(s) is what we will call a MATLAB program.
+
+
+### Functions with Local Variables
+
+In many cases, the calculations in a function are complicated and may require the use of extra variables within the function, which are called *local varibles*.
+
+The following function is to calculate the volumn of ellipsoidal shell:
+
+**Function script**: `ellipsoidal_shell.m`
+```MATLAB
+% This is a function to calculate the volume of ellipsoidal shells.
+% Inputs: 
+% a1, b1, c1 semi-axes of the outer ellipse
+% a2, b2, c2 semi-axes of the inner ellipse.
+% where a2 < a1, b2 < b1, c2 < c1.
+% Output: V volume
+% Formula of Volume of Ellipses: V = (4/3)*pi*a*b*c
+% Main formula: V = (4/3)*pi*(a1*b1*c1 - a2*b2*c2)
+
+function V = ellipsoidal_shell(a1, b1, c1, a2, b2, c2)
+% Volumne equals to the difference of that of the outer and inner ellipse
+% V = V1 - V2
+
+V = V_ellipse(a1, b1, c1) - V_ellipse(a2, b2, c2);
+
+end
+
+function V_e = V_ellipse(a, b, c)
+% Volume of ellipse
+
+V_e = (4/3)*pi*a*b*c ; 
+
+end
+```
+**Execution script**: `ellipsoidal_shell_exe.m`
+```MATLAB
+% Execution document of calculating volume of ellipsoidal shells
+
+a1 = input('Enter the semi-axis a of the outer ellipse: ');
+b1 = input('Enter the semi-axis b of the outer ellipse: ');
+c1 = input('Enter the semi-axis c of the outer ellipse: ');
+
+a2 = input('Enter the semi-axis a of the inner ellipse: ');
+b2 = input('Enter the semi-axis b of the inner ellipse: ');
+c2 = input('Enter the semi-axis c of the inner ellipse: ');
+
+V = ellipsoidal_shell(a1, b1, c1, a2, b2, c2);
+
+fprintf('The volume of the shell is %.2f\n', V)
+```
+Then we demonstrate:
+```MATLAB
+>>  ellipsoidal_shell_exe
+Enter the semi-axis a of the outer ellipse: 4
+Enter the semi-axis b of the outer ellipse: 5
+Enter the semi-axis c of the outer ellipse: 6
+Enter the semi-axis a of the inner ellipse: 1
+Enter the semi-axis b of the inner ellipse: 2
+Enter the semi-axis c of the inner ellipse: 2
+The volume of the shell is 485.90
+```
+
+### Introduction to Scope
+
+It is important to understand the scope of variables, which is where they are valid. We cannot call a variable defined in the interior of a function. 
+
+## Local Functions in scripts
+
+After R2016b, it is allowed to include functions within a script file, at the end of the script file. Functions that are contained within a script code file are local functons to that script and can only be called from within the script code fule. Local functions allow users not to create a brunch of documents.
+
+For example, we can combine `ellipsoidal_shell.m` and `ellipsoidal_shell_exe.m` into a single script with local functoins:
+
+`ellipsoidal_shell_local.m`:
+```MATLAB
+% This is a function to calculate the volume of ellipsoidal shells with local function.
+% Inputs: 
+% a1, b1, c1 semi-axes of the outer ellipse
+% a2, b2, c2 semi-axes of the inner ellipse.
+% where a2 < a1, b2 < b1, c2 < c1.
+% Output: V volume
+% Formula of Volume of Ellipses: V = (4/3)*pi*a*b*c
+% Main formula: V = (4/3)*pi*(a1*b1*c1 - a2*b2*c2)
+
+a1 = input('Enter the semi-axis a of the outer ellipse: ');
+b1 = input('Enter the semi-axis b of the outer ellipse: ');
+c1 = input('Enter the semi-axis c of the outer ellipse: ');
+
+a2 = input('Enter the semi-axis a of the inner ellipse: ');
+b2 = input('Enter the semi-axis b of the inner ellipse: ');
+c2 = input('Enter the semi-axis c of the inner ellipse: ');
+
+V = ellipsoidal_shell(a1, b1, c1, a2, b2, c2);
+
+fprintf('The volume of the shell is %.2f\n', V)
+
+function V = ellipsoidal_shell(a1, b1, c1, a2, b2, c2)
+% Volumne equals to the difference of that of the outer and inner ellipse
+% V = V1 - V2
+
+V = (4/3)*pi*(a1*b1*c1 - a2*b2*c2);
+
+end
+```
+and then:
+```MATLAB
+>> ellipsoidal_shell_local
+Enter the semi-axis a of the outer ellipse: 4
+Enter the semi-axis b of the outer ellipse: 5
+Enter the semi-axis c of the outer ellipse: 6
+Enter the semi-axis a of the inner ellipse: 3
+Enter the semi-axis b of the inner ellipse: 2
+Enter the semi-axis c of the inner ellipse: 4
+The volume of the shell is 402.12
+```
+
+### Other Interesting Features
+
+- `doc ...`: besides `help` which show a list of explanation, we can use `doc function_name` to look the detail explanation about the function directly on a HTML page.
+- `formatSpec`: is a detail introduction about format specifiers. We can see this by `doc formatSpec`.
+
+ 
